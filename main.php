@@ -8,9 +8,24 @@ $scheme = $parsed_url['scheme'];
 $domain = $parsed_url['host'];
 $path = $parsed_url['path'] ?? '/';
 $query = $parsed_url['query'] ?? null;
-if ($query)
-{
+$method = "GET";
+
+if ($query){
     $query = "?" . $query;
+}
+
+for($i = 2; $i < count($argv); $i++){
+    switch ($argv[$i]){
+        case '-X':
+            if(!isset($argv[$i + 1])){
+                throw new Exception("provide Method");
+            }
+            $method = $argv[$i + 1];
+            break;
+        case '-d':
+            $body = $argv[$i + 1]; 
+            break;
+    }
 }
 
 print($scheme . "    "  . $domain . "    " . $path . "    " . $query . "\n");
@@ -25,10 +40,18 @@ if ($scheme === "http"){
 if (!$fp) {
     echo "$errstr ($errno)<br />\n";
 } else {
-    $out = "GET " . $path . $query . " " . "HTTP/1.1\r\n";
+    $out = $method . " " . $path . $query . " " . "HTTP/1.1\r\n";
     $out .= "Host: " . $domain . "\r\n";
     $out .= "User-Agent: mycurl/1.0\r\n";
+    if(isset($body)){
+        $out .= "Content-Type: application/json\r\n";
+        $out .= "Content-Length: " . strlen($body) . "\r\n" /* bodyimpl */;
+    }
     $out .= "Connection: Close\r\n\r\n";
+    if(isset($body)){
+        $out .= $body;
+    }
+
     fwrite($fp, $out);
     while (!feof($fp)) {
         echo fgets($fp, 128);
