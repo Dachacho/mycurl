@@ -8,7 +8,7 @@ $scheme = $parsed_url['scheme'];
 $domain = $parsed_url['host'];
 $path = $parsed_url['path'] ?? '/';
 $query = $parsed_url['query'] ?? null;
-$method = "GET";
+$method = 'GET';
 $headers = [];
 
 if ($query){
@@ -31,6 +31,13 @@ for($i = 2; $i < count($argv); $i++){
                 throw new Exception("provide Headers");
             }
             $headers[] = $argv[$i + 1];
+            break;
+        case '-o':
+            if(!isset($argv[$i + 1])){
+                throw new Exception("provide Headers");
+            }
+            $filename = $argv[$i + 1];
+            break;
     }
 }
 
@@ -67,8 +74,11 @@ if (!$fp) {
     }
 
     fwrite($fp, $out);
-    while (!feof($fp)) {
-        echo fgets($fp, 128);
+    $response = stream_get_contents($fp);
+    if (isset($filename)){
+        file_put_contents($filename, $response);
+    }else{
+        echo $response;
     }
     fclose($fp);
 }
